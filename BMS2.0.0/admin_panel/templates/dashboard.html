@@ -1,0 +1,53 @@
+{% extends 'layout.html' %}
+{% block content %}
+<h1>Admin Dashboard</h1>
+<div class="row">
+  <div class="col-md-3">
+    <div class="card mb-3">
+      <div class="card-body">
+        <h5 class="card-title">Users</h5>
+        <p>Total: {{ total_users }}</p>
+        <p>Active: {{ active_users }}</p>
+        <p>Inactive: {{ inactive_users }}</p>
+        <a class="btn btn-primary" href="/users">Manage Users</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card mb-3">
+      <div class="card-body">
+        <h5 class="card-title">Employees</h5>
+        <p>Total: {{ total_employees }}</p>
+        <p>Active: {{ active_employees }}</p>
+        <p>Inactive: {{ inactive_employees }}</p>
+        <a class="btn btn-primary" href="/employees">Manage Employees</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card mb-3">
+      <div class="card-body">
+        <h5 class="card-title">🏢 Branches</h5>
+        <p>Total: {{ total_branches }}</p>
+        <p>Active: {{ active_branches }}</p>
+        <p>Cities: {{ cities_covered }}</p>
+        <a class="btn btn-primary" href="/manage_branches">Manage Branches</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card mb-3">
+      <div class="card-body">
+        <h5 class="card-title">Settings</h5>
+        <p>Application: {{ settings.app_name }}</p>
+        <p>Version: {{ settings.app_version }}</p>
+        <p>Build: {{ settings.app_build }}</p>
+        <p>Edition: {{ settings.app_edition }}</p>
+        <p>Network Port: {{ settings.network_port }}</p>
+        <p>Network: {{ 'Enabled' if settings.enable_network_access == 'true' else 'Disabled' }}</p>
+        <a class="btn btn-primary" href="/settings">Edit Settings</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends 'layout.html' %}
+{% block content %}
+<h1>Application Settings</h1>
+<form method="post">
+  {% for key, value in settings.items() %}
+    <div class="form-group">
+      <label>{{ key.replace('_', ' ').title() }}</label>
+      {% if key in boolean_settings %}
+        <select class="form-control" name="{{ key }}">
+          <option value="true" {% if value == 'true' %}selected{% endif %}>True</option>
+          <option value="false" {% if value == 'false' %}selected{% endif %}>False</option>
+        </select>
+      {% else %}
+        <input class="form-control" type="text" name="{{ key }}" value="{{ value }}">
+      {% endif %}
+    </div>
+  {% endfor %}
+  <button class="btn btn-success" type="submit">Save Settings</button>
+</form>
+{% endblock %}

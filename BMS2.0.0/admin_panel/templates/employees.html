@@ -1,0 +1,201 @@
+{% extends 'layout.html' %}
+{% block content %}
+<h1>👥 Employees</h1>
+
+<!-- Action Buttons -->
+<div class="mb-3">
+  <a class="btn btn-success" href="/employee/new"><i class="fas fa-plus"></i> Create New Employee</a>
+  {% if admin_has_access %}
+  <a class="btn btn-outline-primary" href="/export/employees"><i class="fas fa-download"></i> Export CSV</a>
+  <a class="btn btn-outline-secondary" href="/import/employees"><i class="fas fa-upload"></i> Import CSV</a>
+  {% endif %}
+</div>
+
+<!-- Filter Section -->
+<div class="card mb-4">
+  <div class="card-header bg-info text-white">
+    <h5 style="margin: 0;"><i class="fas fa-filter"></i> Search & Filters</h5>
+  </div>
+  <div class="card-body">
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <div class="form-group">
+          <label>Search employees</label>
+          <input id="searchInput" type="text" class="form-control" placeholder="Search by code, name, email, branch or designation">
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="form-group">
+          <label>Department</label>
+          <select id="departmentFilter" class="form-control">
+            <option value="">All Departments</option>
+            {% for d in departments %}
+              <option value="{{ d }}">{{ d }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-12">
+        <div class="btn-group btn-group-toggle" data-toggle="buttons" id="designationFilters">
+          <label class="btn btn-outline-primary active">
+            <input type="checkbox" id="filter-all" checked> <strong>All</strong>
+          </label>
+          <label class="btn btn-outline-primary">
+            <input type="checkbox" class="designation-filter" value="Branch Manager"> Branch Manager
+          </label>
+          <label class="btn btn-outline-primary">
+            <input type="checkbox" class="designation-filter" value="Operations Manager"> Operations Manager
+          </label>
+          <label class="btn btn-outline-primary">
+            <input type="checkbox" class="designation-filter" value="Officer"> Officer
+          </label>
+          <label class="btn btn-outline-primary">
+            <input type="checkbox" class="designation-filter" value="Teller"> Teller
+          </label>
+          <label class="btn btn-outline-primary">
+            <input type="checkbox" class="designation-filter" value="Administrator"> Administrator
+          </label>
+          <label class="btn btn-outline-primary">
+            <input type="checkbox" class="designation-filter" value="Supervisor"> Supervisor
+          </label>
+        </div>
+      </div>
+    </div>
+    <div class="mt-2">
+      <small class="text-muted">Selected: <span id="filter-count">All Employees</span> | Total: {{ employees | length }}</small>
+    </div>
+  </div>
+</div>
+
+<!-- Employees Table -->
+<div class="table-responsive">
+  <table class="table table-bordered table-striped" id="employeesTable">
+    <thead class="table-dark">
+      <tr>
+        <th>Code</th>
+        <th>Name</th>
+        <th>Department</th>
+        <th>Designation</th>
+        <th>Phone</th>
+        <th>Email</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="employeesList">
+      {% for employee in employees %}
+      <tr data-designation="{{ employee.designation }}" data-department="{{ employee.department }}">
+        <td><strong>{{ employee.code }}</strong></td>
+        <td>{{ employee.name }}</td>
+        <td>{{ employee.department }}</td>
+        <td><span class="badge badge-info">{{ employee.designation }}</span></td>
+        <td>{{ employee.phone }}</td>
+        <td>{{ employee.email }}</td>
+        <td>
+          {% if employee.status == 'Active' %}
+            <span class="badge badge-success">{{ employee.status }}</span>
+          {% else %}
+            <span class="badge badge-danger">{{ employee.status }}</span>
+          {% endif %}
+        </td>
+        <td>
+          <a class="btn btn-sm btn-primary" href="/employee/edit/{{ employee.code }}"><i class="fas fa-edit"></i> Edit</a>
+          <form method="post" action="/employee/delete/{{ employee.code }}" class="d-inline" onsubmit="return confirm('Delete this employee?');">
+            <button class="btn btn-sm btn-danger" type="submit"><i class="fas fa-trash"></i> Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const filterAll = document.getElementById('filter-all');
+  const designationFilters = document.querySelectorAll('.designation-filter');
+  const employeeRows = document.querySelectorAll('#employeesList tr');
+  const filterCount = document.getElementById('filter-count');
+
+  function updateFilters() {
+    const searchText = (searchInput.value || '').trim().toLowerCase();
+    const selectedDepartment = departmentFilter.value.toLowerCase();
+    const selectedDesignations = Array.from(designationFilters)
+      .filter(cb => cb.checked)
+      .map(cb => cb.value.toLowerCase());
+
+    let visibleCount = 0;
+
+    employeeRows.forEach(row => {
+      const designation = (row.getAttribute('data-designation') || '').toLowerCase();
+      const department = (row.getAttribute('data-department') || '').toLowerCase();
+      const rowText = row.textContent.toLowerCase();
+
+      const matchesSearch = !searchText || rowText.includes(searchText);
+      const matchesDepartment = !selectedDepartment || department === selectedDepartment;
+      const matchesDesignation = selectedDesignations.length === 0 || selectedDesignations.some(term => designation.includes(term));
+      const isVisible = matchesSearch && matchesDepartment && matchesDesignation;
+
+      row.style.display = isVisible ? '' : 'none';
+      if (isVisible) visibleCount++;
+    });
+
+    // Update counter
+    const filterLabel = [];
+    if (selectedDepartment) {
+      filterLabel.push(`Department: ${departmentFilter.value}`);
+    }
+    if (selectedDesignations.length > 0) {
+      filterLabel.push(`Designation: ${selectedDesignations.join(', ')}`);
+    }
+    if (searchText) {
+      filterLabel.push(`Search: ${searchInput.value.trim()}`);
+    }
+
+    if (filterLabel.length === 0) {
+      filterCount.textContent = `All Employees (${visibleCount})`;
+    } else {
+      filterCount.textContent = `${filterLabel.join(' | ')} (${visibleCount})`;
+    }
+  }
+
+  const searchInput = document.getElementById('searchInput');
+  const departmentFilter = document.getElementById('departmentFilter');
+
+  searchInput.addEventListener('input', updateFilters);
+  departmentFilter.addEventListener('change', updateFilters);
+
+  // Handle "All" checkbox
+  filterAll.addEventListener('change', function() {
+    if (this.checked) {
+      designationFilters.forEach(cb => cb.checked = false);
+      designationFilters.forEach(cb => cb.parentElement.classList.remove('active'));
+    }
+    updateFilters();
+  });
+
+  // Handle individual designation checkboxes
+  designationFilters.forEach(checkbox => {
+    checkbox.addEventListener('change', function() {
+      filterAll.checked = false;
+      filterAll.parentElement.classList.remove('active');
+      updateFilters();
+    });
+  });
+});
+</script>
+
+<style>
+  .btn-group-toggle .btn {
+    margin-right: 5px;
+    margin-bottom: 5px;
+  }
+  
+  .badge {
+    font-size: 0.85rem;
+    padding: 0.4rem 0.6rem;
+  }
+</style>
+{% endblock %}

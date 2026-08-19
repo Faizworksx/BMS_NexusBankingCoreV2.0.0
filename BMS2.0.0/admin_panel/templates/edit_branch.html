@@ -1,0 +1,195 @@
+<!-- Edit/Create Branch -->
+<!-- admin_panel/templates/edit_branch.html -->
+
+{% extends "layout.html" %}
+
+{% block title %}{% if is_new %}Add New Branch{% else %}Edit Branch{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <h1>{% if is_new %}➕ Add New Branch{% else %}✏️ Edit Branch{% endif %}</h1>
+            <p class="text-muted">{% if is_new %}Create a new bank branch{% else %}Modify branch details{% endif %}</p>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ 'danger' if category == 'danger' else 'success' }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="row mt-4">
+        <!-- Branch Form -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 style="margin: 0;">{% if is_new %}Branch Information{% else %}Edit Branch Details{% endif %}</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{% if is_new %}{{ url_for('new_branch') }}{% else %}{{ url_for('edit_branch', code=branch.code) }}{% endif %}">
+                        {% if not is_new %}
+                        <!-- Branch Code (Read-only) -->
+                        <div class="form-group">
+                            <label for="code">Branch Code</label>
+                            <input type="text" class="form-control" id="code" value="{{ branch.code }}" readonly>
+                            <small class="form-text text-muted">Auto-generated and cannot be changed</small>
+                        </div>
+                        {% endif %}
+
+                        <!-- Branch Name -->
+                        <div class="form-group">
+                            <label for="name">Branch Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="name" name="name" value="{{ branch.name if branch else '' }}" placeholder="e.g., Karachi Main Branch" required>
+                            <small class="form-text text-muted">Unique name for this branch</small>
+                        </div>
+
+                        <!-- City Selection -->
+                        <div class="form-group">
+                            <label for="city">City <span class="text-danger">*</span></label>
+                            <select class="form-control" id="city" name="city" required>
+                                <option value="">-- Select a City --</option>
+                                <option value="Karachi" {% if branch and branch.city == 'Karachi' %}selected{% endif %}>Karachi</option>
+                                <option value="Lahore" {% if branch and branch.city == 'Lahore' %}selected{% endif %}>Lahore</option>
+                                <option value="Islamabad" {% if branch and branch.city == 'Islamabad' %}selected{% endif %}>Islamabad</option>
+                                <option value="Rawalpindi" {% if branch and branch.city == 'Rawalpindi' %}selected{% endif %}>Rawalpindi</option>
+                                <option value="Peshawar" {% if branch and branch.city == 'Peshawar' %}selected{% endif %}>Peshawar</option>
+                                <option value="Quetta" {% if branch and branch.city == 'Quetta' %}selected{% endif %}>Quetta</option>
+                                <option value="Multan" {% if branch and branch.city == 'Multan' %}selected{% endif %}>Multan</option>
+                                <option value="Faisalabad" {% if branch and branch.city == 'Faisalabad' %}selected{% endif %}>Faisalabad</option>
+                                <option value="Sialkot" {% if branch and branch.city == 'Sialkot' %}selected{% endif %}>Sialkot</option>
+                                <option value="Gujranwala" {% if branch and branch.city == 'Gujranwala' %}selected{% endif %}>Gujranwala</option>
+                                <option value="Hyderabad" {% if branch and branch.city == 'Hyderabad' %}selected{% endif %}>Hyderabad</option>
+                                <option value="Sukkur" {% if branch and branch.city == 'Sukkur' %}selected{% endif %}>Sukkur</option>
+                                <option value="Bahawalpur" {% if branch and branch.city == 'Bahawalpur' %}selected{% endif %}>Bahawalpur</option>
+                                <option value="Sargodha" {% if branch and branch.city == 'Sargodha' %}selected{% endif %}>Sargodha</option>
+                                <option value="Abbottabad" {% if branch and branch.city == 'Abbottabad' %}selected{% endif %}>Abbottabad</option>
+                                <option value="Mirpurkhas" {% if branch and branch.city == 'Mirpurkhas' %}selected{% endif %}>Mirpurkhas</option>
+                                <option value="Larkana" {% if branch and branch.city == 'Larkana' %}selected{% endif %}>Larkana</option>
+                            </select>
+                            <small class="form-text text-muted">Location where this branch operates</small>
+                        </div>
+
+                        <hr>
+
+                        <!-- Branch Manager -->
+                        <div class="form-group">
+                            <label for="manager">Branch Manager</label>
+                            <input type="text" class="form-control" id="manager" name="manager" value="{{ branch.manager if branch else '' }}" placeholder="Manager's full name">
+                            <small class="form-text text-muted">Person responsible for this branch</small>
+                        </div>
+
+                        <!-- Address -->
+                        <div class="form-group">
+                            <label for="address">Address <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="address" name="address" rows="3" placeholder="Complete branch address" required>{{ branch.address if branch else '' }}</textarea>
+                            <small class="form-text text-muted">Full street address of the branch</small>
+                        </div>
+
+                        <!-- Phone -->
+                        <div class="form-group">
+                            <label for="phone">Phone Number</label>
+                            <input type="tel" class="form-control" id="phone" name="phone" value="{{ branch.phone if branch else '' }}" placeholder="03XX-XXXXXXX">
+                            <small class="form-text text-muted">Contact telephone number</small>
+                        </div>
+
+                        <!-- Email -->
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+                            <input type="email" class="form-control" id="email" name="email" value="{{ branch.email if branch else '' }}" placeholder="branch@bank.com">
+                            <small class="form-text text-muted">Contact email address</small>
+                        </div>
+
+                        <!-- Opening Hours -->
+                        <div class="form-group">
+                            <label for="openingHours">Opening Hours</label>
+                            <input type="text" class="form-control" id="openingHours" name="openingHours" value="{{ branch.openingHours if branch else '9:00 AM - 5:00 PM' }}" placeholder="9:00 AM - 5:00 PM">
+                            <small class="form-text text-muted">Operating hours (e.g., 9:00 AM - 5:00 PM)</small>
+                        </div>
+
+                        <!-- Status -->
+                        <div class="form-group">
+                            <label for="status">Status <span class="text-danger">*</span></label>
+                            <select class="form-control" id="status" name="status" required>
+                                <option value="Active" {% if not branch or branch.status == 'Active' %}selected{% endif %}>🟢 Active</option>
+                                <option value="Inactive" {% if branch and branch.status == 'Inactive' %}selected{% endif %}>🔴 Inactive</option>
+                            </select>
+                            <small class="form-text text-muted">Is this branch currently operating?</small>
+                        </div>
+
+                        <hr>
+
+                        <!-- Form Actions -->
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-save"></i> {% if is_new %}Create Branch{% else %}Update Branch{% endif %}
+                            </button>
+                            <a href="{{ url_for('manage_branches') }}" class="btn btn-secondary btn-lg">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Information Panel -->
+        <div class="col-md-4">
+            <div class="card mb-3">
+                <div class="card-header bg-info text-white">
+                    <h5 style="margin: 0;">ℹ️ Tips</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info" role="alert">
+                        <strong>Required Fields:</strong>
+                        <ul class="mb-0">
+                            <li>Branch Name</li>
+                            <li>City</li>
+                            <li>Address</li>
+                            <li>Status</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            {% if branch %}
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 style="margin: 0;">📋 Branch Details</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <tr>
+                            <td><strong>Code:</strong></td>
+                            <td><code>{{ branch.code }}</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Created:</strong></td>
+                            <td>{{ branch.created_date[:10] or 'N/A' }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Status:</strong></td>
+                            <td>
+                                {% if branch.status == 'Active' %}
+                                <span class="badge badge-success">{{ branch.status }}</span>
+                                {% else %}
+                                <span class="badge badge-danger">{{ branch.status }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

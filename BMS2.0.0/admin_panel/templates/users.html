@@ -1,0 +1,42 @@
+{% extends 'layout.html' %}
+{% block content %}
+<h1>Users</h1>
+<div class="mb-3">
+  <a class="btn btn-success" href="/user/new">Create New User</a>
+  {% if admin_has_access %}
+  <a class="btn btn-outline-primary" href="/export/users">Export Users CSV</a>
+  <a class="btn btn-outline-secondary" href="/import/users">Import Users CSV</a>
+  {% endif %}
+</div>
+<table class="table table-bordered table-striped">
+  <thead>
+    <tr>
+      <th>Username</th>
+      <th>Name</th>
+      <th>Department</th>
+      <th>Role</th>
+      <th>Email</th>
+      <th>Status</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for user in users %}
+    <tr>
+      <td>{{ user.username }}</td>
+      <td>{{ user.displayName }}</td>
+      <td>{{ user.department }}</td>
+      <td>{{ user.role }}</td>
+      <td>{{ user.email }}</td>
+      <td>{{ user.status }}</td>
+      <td>
+        <a class="btn btn-sm btn-primary" href="/user/edit/{{ user.username }}">Edit</a>
+        <form method="post" action="/user/delete/{{ user.username }}" class="d-inline" onsubmit="return confirm('Delete this user?');">
+          <button class="btn btn-sm btn-danger" type="submit">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

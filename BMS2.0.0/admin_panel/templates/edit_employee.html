@@ -1,0 +1,289 @@
+{% extends 'layout.html' %}
+{% block content %}
+<h1>{{ 'Create New Employee' if is_new else 'Edit Employee: ' ~ employee.code }}</h1>
+<form method="post">
+  <div class="row">
+    <div class="col-md-6">
+      <div class="card p-3">
+        <h5>Basic Info</h5>
+        <div class="form-group">
+          <label>Code</label>
+          <input class="form-control" type="text" name="code" value="{{ employee['code'] }}" {% if not is_new %}readonly{% endif %}>
+        </div>
+
+        <div class="form-group">
+          <label>Name</label>
+          <input class="form-control" type="text" name="name" value="{{ employee['name'] }}">
+        </div>
+
+        <div class="form-group">
+          <label>Middle Name</label>
+          <input class="form-control" type="text" name="middleName" value="{{ employee['middleName'] }}">
+        </div>
+
+        <div class="form-group">
+          <label>CNIC</label>
+          <input class="form-control" type="text" name="cnic" value="{{ employee['cnic'] }}">
+        </div>
+
+        <div class="form-group">
+          <label>Date of Birth</label>
+          <input class="form-control" type="date" name="dob" value="{{ employee['dob'] }}">
+        </div>
+
+        <div class="form-group">
+          <label>Age</label>
+          <input class="form-control" type="number" name="age" value="{{ employee['age'] }}">
+        </div>
+
+        <div class="form-group">
+          <label>Gender</label>
+          <select class="form-control" name="gender">
+            {% for g in genders %}
+              <option value="{{ g }}" {% if employee['gender']==g %}selected{% endif %}>{{ g }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card p-3">
+        <h5>Work & Contact</h5>
+
+        <div class="form-group">
+          <label>Department</label>
+          <select class="form-control" name="department" id="departmentSelect">
+            {% for d in departments %}
+              <option value="{{ d }}" {% if employee['department']==d %}selected{% endif %}>{{ d }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Designation</label>
+          <select class="form-control" name="designation" id="designationSelect">
+            {% for des in designations %}
+              <option value="{{ des }}" {% if employee['designation']==des %}selected{% endif %}>{{ des }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Salary</label>
+          <input class="form-control" type="number" name="salary" value="{{ employee['salary'] }}">
+        </div>
+
+        <div class="form-group">
+          <label>Joining Date</label>
+          <input class="form-control" type="date" name="joiningDate" value="{{ employee['joiningDate'] }}">
+        </div>
+
+        <div class="form-group">
+          <label>Phone</label>
+          <input class="form-control" type="text" name="phone" value="{{ employee['phone'] }}">
+        </div>
+
+        <div class="form-group">
+          <label>Email</label>
+          <input class="form-control" type="email" name="email" value="{{ employee['email'] }}">
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="row mt-3">
+    <div class="col-md-6">
+      <div class="card p-3">
+        <h5>Branch & Status</h5>
+
+        <div class="form-group">
+          <label>Branch</label>
+          <select class="form-control" name="branch">
+            <option value="">-- None --</option>
+            {% for b in branches %}
+              <option value="{{ b.code }}" {% if employee['branch']==b.code %}selected{% endif %}>{{ b.code }} - {{ b.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Status</label>
+          <select class="form-control" name="status">
+            {% for s in statuses %}
+              <option value="{{ s }}" {% if employee['status']==s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>City</label>
+          <input class="form-control" type="text" name="city" value="{{ employee['city'] }}">
+        </div>
+
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card p-3">
+        <h5>Account & Credentials</h5>
+
+        <div class="form-group">
+          <label>📧 Username (Auto-filled from Email)</label>
+          <input class="form-control" type="text" name="username" id="username" readonly style="background-color: #f8f9fa;">
+          <small class="form-text text-muted">Username is automatically set to the employee's email address for security.</small>
+        </div>
+
+        <div class="form-group">
+          <label>🔐 Change Password</label>
+          <div class="input-group">
+            <input class="form-control" type="password" name="change_password" id="change_password" placeholder="Leave blank to keep current password">
+            <div class="input-group-append">
+              <button class="btn btn-outline-secondary" type="button" id="toggle_change_password" title="Show or hide password">
+                <i class="fas fa-eye"></i>
+              </button>
+            </div>
+          </div>
+          <small class="form-text text-muted">Enter a new password to update the employee's login credentials. Use the eye icon to reveal what you type.</small>
+        </div>
+
+        <div class="form-group">
+          <label>🔐 Current Password</label>
+          <div class="input-group">
+            <input class="form-control" type="password" id="current_password_display" readonly placeholder="Not available in plain text">
+            <div class="input-group-append">
+              <button class="btn btn-outline-secondary" type="button" id="toggle_current_password" title="Show current password note">
+                <i class="fas fa-eye"></i>
+              </button>
+            </div>
+          </div>
+          <small class="form-text text-muted">For security, the current password is stored hashed and cannot be displayed. Reset with a new password above.</small>
+        </div>
+
+        <div class="form-group">
+          <label>Mobile</label>
+          <input class="form-control" type="text" name="mobile" value="{{ employee['mobile'] }}">
+        </div>
+
+        <div class="form-group">
+          <label>Education</label>
+          <input class="form-control" type="text" name="education" value="{{ employee['education'] }}">
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-3">
+    <button type="submit" class="btn btn-success">{{ 'Create Employee' if is_new else 'Save Employee' }}</button>
+    <a class="btn btn-secondary" href="/employees">Cancel</a>
+  </div>
+</form>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const emailInput = document.querySelector('input[name="email"]');
+  const usernameInput = document.getElementById('username');
+  const changePasswordInput = document.getElementById('change_password');
+  const toggleChangePassword = document.getElementById('toggle_change_password');
+  const currentPasswordDisplay = document.getElementById('current_password_display');
+  const toggleCurrentPassword = document.getElementById('toggle_current_password');
+  
+  // Function to sync email to username
+  function syncEmailToUsername() {
+    if (emailInput && usernameInput) {
+      const email = emailInput.value.trim();
+      usernameInput.value = email;
+    }
+  }
+  
+  // Sync on page load
+  syncEmailToUsername();
+  
+  // Sync whenever email changes
+  if (emailInput) {
+    emailInput.addEventListener('change', syncEmailToUsername);
+    emailInput.addEventListener('blur', syncEmailToUsername);
+    emailInput.addEventListener('input', function() {
+      usernameInput.value = this.value.trim();
+    });
+  }
+
+  const departmentSelect = document.getElementById('departmentSelect');
+  const designationSelect = document.getElementById('designationSelect');
+  const designationsByDepartment = {{ designations_by_department | tojson | safe }};
+
+  function getAvailableDesignations() {
+    if (!departmentSelect || !designationSelect) {
+      return [];
+    }
+    const selectedDept = departmentSelect.value;
+    if (selectedDept && designationsByDepartment[selectedDept]) {
+      return designationsByDepartment[selectedDept];
+    }
+    const allDesignations = [];
+    Object.values(designationsByDepartment).forEach(list => {
+      list.forEach(des => {
+        if (!allDesignations.includes(des)) {
+          allDesignations.push(des);
+        }
+      });
+    });
+    return allDesignations.sort();
+  }
+
+  function updateDesignationOptions() {
+    if (!designationSelect) {
+      return;
+    }
+    const currentValue = designationSelect.value;
+    const available = getAvailableDesignations();
+
+    designationSelect.innerHTML = '';
+    available.forEach(des => {
+      const option = document.createElement('option');
+      option.value = des;
+      option.textContent = des;
+      if (des === currentValue) {
+        option.selected = true;
+      }
+      designationSelect.appendChild(option);
+    });
+
+    if (designationSelect.value === '' && available.length > 0) {
+      designationSelect.value = available[0];
+    }
+  }
+
+  if (departmentSelect) {
+    departmentSelect.addEventListener('change', updateDesignationOptions);
+    updateDesignationOptions();
+  }
+
+  // Toggle visibility for change password field
+  if (toggleChangePassword && changePasswordInput) {
+    toggleChangePassword.addEventListener('click', function() {
+      const isPassword = changePasswordInput.type === 'password';
+      changePasswordInput.type = isPassword ? 'text' : 'password';
+      this.querySelector('i').classList.toggle('fa-eye');
+      this.querySelector('i').classList.toggle('fa-eye-slash');
+    });
+  }
+
+  // Toggle current password note
+  if (toggleCurrentPassword && currentPasswordDisplay) {
+    toggleCurrentPassword.addEventListener('click', function() {
+      if (currentPasswordDisplay.value === '') {
+        currentPasswordDisplay.value = 'Current password is hashed and cannot be shown.';
+        this.querySelector('i').classList.replace('fa-eye', 'fa-eye-slash');
+      } else {
+        currentPasswordDisplay.value = '';
+        this.querySelector('i').classList.replace('fa-eye-slash', 'fa-eye');
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

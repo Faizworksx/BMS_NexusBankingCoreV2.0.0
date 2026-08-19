@@ -1,0 +1,22 @@
+{% extends 'layout.html' %}
+{% block content %}
+<h1>{{ 'Create New User' if is_new else 'Edit User: ' ~ user.username }}</h1>
+<form method="post">
+  {% for field in fields %}
+    {% if field not in ['passwordHash', 'passwordHistory', 'employeePinHash'] %}
+      <div class="form-group">
+        <label>{{ field }}</label>
+        <input class="form-control" type="text" name="{{ field }}" value="{{ user[field] }}" {% if field == 'username' and not is_new %}readonly{% endif %}>
+      </div>
+    {% endif %}
+  {% endfor %}
+
+  <div class="form-group">
+    <label>{{ 'Password' if is_new else 'New Password' }}</label>
+    <input class="form-control" type="password" name="new_password" placeholder="{{ 'Required for new user' if is_new else 'Leave blank to keep existing password' }}">
+  </div>
+
+  <button type="submit" class="btn btn-success">{{ 'Create User' if is_new else 'Save User' }}</button>
+  <a class="btn btn-secondary" href="/users">Cancel</a>
+</form>
+{% endblock %}

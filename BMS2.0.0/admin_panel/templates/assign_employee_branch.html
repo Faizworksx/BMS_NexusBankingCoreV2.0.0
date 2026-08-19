@@ -1,0 +1,384 @@
+<!-- Employee Assignment to Branches -->
+<!-- admin_panel/templates/assign_employee_branch.html -->
+
+{% extends "layout.html" %}
+
+{% block title %}Assign Employee to Branch{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <h2>📍 Assign Employee to City & Branch</h2>
+            <p class="text-muted">Assign employees to specific branches and cities</p>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <!-- Assignment Form -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5>Assign Employee</h5>
+                </div>
+                <div class="card-body">
+                    <form id="assignForm" method="POST" action="/api/assign_employee_branch">
+                        <!-- Employee Selection -->
+                        <div class="form-group">
+                            <label for="employeeId">Select Employee <span class="text-danger">*</span></label>
+                            <select class="form-control" id="employeeId" name="employeeId" required>
+                                <option value="">-- Choose Employee --</option>
+                                <option value="">Loading employees...</option>
+                            </select>
+                            <small class="form-text text-muted">Select employee from your database</small>
+                        </div>
+
+                        <!-- City Selection -->
+                        <div class="form-group">
+                            <label for="city">Select City <span class="text-danger">*</span></label>
+                            <select class="form-control" id="city" name="city" required onchange="loadBranchesForCity()">
+                                <option value="">-- Choose City --</option>
+                            </select>
+                            <small class="form-text text-muted">Available cities in Pakistan</small>
+                        </div>
+
+                        <!-- Branch Selection -->
+                        <div class="form-group">
+                            <label for="branchCode">Select Branch <span class="text-danger">*</span></label>
+                            <select class="form-control" id="branchCode" name="branchCode" required>
+                                <option value="">-- First Select City --</option>
+                            </select>
+                            <small class="form-text text-muted">Branches in selected city</small>
+                        </div>
+
+                        <!-- Assignment Date -->
+                        <div class="form-group">
+                            <label for="assignmentDate">Assignment Date <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" id="assignmentDate" name="assignmentDate" required>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="form-group">
+                            <label for="description">Description (Optional)</label>
+                            <textarea class="form-control" id="description" name="description" rows="2" placeholder="e.g., Summer assignment, Permanent posting, etc."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-success btn-block">
+                            <i class="fas fa-check"></i> Assign Employee
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Info -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5>Assignment Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <strong>ℹ️ How it works:</strong>
+                        <ul>
+                            <li>Select an employee from the list</li>
+                            <li>Choose their assigned city</li>
+                            <li>Select the branch in that city</li>
+                            <li>Set the effective date</li>
+                            <li>Click "Assign Employee"</li>
+                        </ul>
+                    </div>
+
+                    <div class="alert alert-success">
+                        <strong>✓ When employee logs in:</strong>
+                        <ul>
+                            <li>City name appears in header</li>
+                            <li>Branch code displayed</li>
+                            <li>Branch manager shown</li>
+                            <li>Location details visible</li>
+                        </ul>
+                    </div>
+
+                    <div class="alert alert-warning">
+                        <strong>⚠️ Note:</strong>
+                        <ul>
+                            <li>One employee per branch</li>
+                            <li>Can reassign to different branch</li>
+                            <li>Assignment is immediate</li>
+                            <li>History maintained</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Current Assignments Table -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5>Current Employee Assignments</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover" id="assignmentsTable">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Employee ID</th>
+                                    <th>Employee Name</th>
+                                    <th>City</th>
+                                    <th>Branch Code</th>
+                                    <th>Branch Name</th>
+                                    <th>Assigned Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="assignmentsBody">
+                                <tr>
+                                    <td colspan="8" class="text-center text-muted">Loading assignments...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Pakistani cities with branches
+const pakistaniCities = {
+    'Karachi': ['001', '002', '003', '004'],
+    'Lahore': ['005', '006', '007'],
+    'Islamabad': ['008', '009', '010'],
+    'Rawalpindi': ['011'],
+    'Peshawar': ['012'],
+    'Quetta': ['013'],
+    'Multan': ['014'],
+    'Faisalabad': ['015'],
+    'Sialkot': ['016'],
+    'Gujranwala': ['017'],
+    'Hyderabad': ['018'],
+    'Sukkur': ['019'],
+    'Bahawalpur': [],
+    'Sargodha': [],
+    'Abbottabad': [],
+    'Mirpurkhas': [],
+    'Larkana': []
+};
+
+// Load employees on page load
+document.addEventListener('DOMContentLoaded', function() {
+    loadEmployees();
+    loadCities();
+    loadCurrentAssignments();
+    setDefaultDate();
+});
+
+function setDefaultDate() {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('assignmentDate').value = today;
+}
+
+// Load employees from database
+function loadEmployees() {
+    fetch('/api/employees/all')
+        .then(response => response.json())
+        .then(data => {
+            const select = document.getElementById('employeeId');
+            select.innerHTML = '<option value="">-- Choose Employee --</option>';
+            
+            if (data.employees) {
+                data.employees.forEach(emp => {
+                    const option = document.createElement('option');
+                    option.value = emp.id;
+                    option.textContent = `${emp.id} - ${emp.name} (${emp.designation})`;
+                    select.appendChild(option);
+                });
+            }
+        })
+        .catch(error => {
+            console.error('Error loading employees:', error);
+            alert('Failed to load employees');
+        });
+}
+
+// Load cities
+function loadCities() {
+    const select = document.getElementById('city');
+    select.innerHTML = '<option value="">-- Choose City --</option>';
+    
+    Object.keys(pakistaniCities).forEach(city => {
+        const option = document.createElement('option');
+        option.value = city;
+        option.textContent = city;
+        select.appendChild(option);
+    });
+}
+
+// Load branches for selected city
+function loadBranchesForCity() {
+    const city = document.getElementById('city').value;
+    const branchSelect = document.getElementById('branchCode');
+    
+    if (!city) {
+        branchSelect.innerHTML = '<option value="">-- First Select City --</option>';
+        return;
+    }
+    
+    branchSelect.innerHTML = '<option value="">-- Choose Branch --</option>';
+    
+    fetch(`/api/branches/city/${city}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.branches) {
+                data.branches.forEach(branch => {
+                    const option = document.createElement('option');
+                    option.value = branch.code;
+                    option.textContent = `${branch.code} - ${branch.name}`;
+                    branchSelect.appendChild(option);
+                });
+            }
+        })
+        .catch(error => {
+            console.error('Error loading branches:', error);
+        });
+}
+
+// Load current assignments
+function loadCurrentAssignments() {
+    fetch('/api/employee_branch_assignments')
+        .then(response => response.json())
+        .then(data => {
+            const tbody = document.getElementById('assignmentsBody');
+            tbody.innerHTML = '';
+            
+            if (data.assignments && data.assignments.length > 0) {
+                data.assignments.forEach(assign => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td><strong>${assign.employeeId}</strong></td>
+                        <td>${assign.employeeName}</td>
+                        <td>${assign.city}</td>
+                        <td><code>${assign.branchCode}</code></td>
+                        <td>${assign.branchName}</td>
+                        <td>${new Date(assign.assignedDate).toLocaleDateString()}</td>
+                        <td><span class="badge badge-success">Active</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-warning" onclick="editAssignment('${assign.employeeId}')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="removeAssignment('${assign.employeeId}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            } else {
+                tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted">No assignments yet</td></tr>';
+            }
+        })
+        .catch(error => {
+            console.error('Error loading assignments:', error);
+        });
+}
+
+// Submit assignment
+document.getElementById('assignForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = {
+        employeeId: document.getElementById('employeeId').value,
+        city: document.getElementById('city').value,
+        branchCode: document.getElementById('branchCode').value,
+        assignmentDate: document.getElementById('assignmentDate').value,
+        description: document.getElementById('description').value
+    };
+    
+    if (!formData.employeeId || !formData.city || !formData.branchCode) {
+        alert('Please fill all required fields');
+        return;
+    }
+    
+    fetch('/api/assign_employee_branch', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(formData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('✓ Employee assigned successfully!');
+            document.getElementById('assignForm').reset();
+            setDefaultDate();
+            loadCurrentAssignments();
+        } else {
+            alert('Error: ' + (data.error || 'Failed to assign employee'));
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Failed to assign employee');
+    });
+});
+
+// Edit assignment
+function editAssignment(employeeId) {
+    alert('Edit functionality coming soon');
+}
+
+// Remove assignment
+function removeAssignment(employeeId) {
+    if (confirm('Remove this employee assignment?')) {
+        fetch(`/api/employee_branch_assignments/${employeeId}`, {
+            method: 'DELETE'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('✓ Assignment removed');
+                loadCurrentAssignments();
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    }
+}
+</script>
+
+<style>
+.card {
+    border: 1px solid #ddd;
+    border-radius: 5px;
+}
+
+.card-header {
+    padding: 15px;
+    font-weight: 500;
+}
+
+.form-group label {
+    font-weight: 500;
+    color: #333;
+}
+
+.text-danger {
+    color: #dc3545;
+}
+
+.table-hover tbody tr:hover {
+    background-color: #f5f5f5;
+}
+
+code {
+    background-color: #f4f4f4;
+    padding: 2px 5px;
+    border-radius: 3px;
+}
+</style>
+{% endblock %}
